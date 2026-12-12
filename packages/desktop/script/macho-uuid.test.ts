@@ -40,11 +40,11 @@ async function rewrite(seed: string) {
 
 test("gives each channel, version and architecture its own stable LC_UUID", async () => {
   const seeds = [
-    "ai.opencode.desktop 2.4.2 arm64",
-    "ai.opencode.desktop 2.4.2 x64",
-    "ai.opencode.desktop 2.4.3 arm64",
-    "ai.opencode.desktop.beta 2.4.2 arm64",
-    "ai.opencode.desktop.dev 2.4.2 arm64",
+    "ai.launchcode.desktop 2.4.2 arm64",
+    "ai.launchcode.desktop 2.4.2 x64",
+    "ai.launchcode.desktop 2.4.3 arm64",
+    "ai.launchcode.desktop.beta 2.4.2 arm64",
+    "ai.launchcode.desktop.dev 2.4.2 arm64",
   ]
 
   const results = await Promise.all(seeds.map(rewrite))

@@ -11,6 +11,17 @@ import { WebSearch } from "../../websearch.js"
 import { ConfigIntegration } from "../integration.js"
 import { ConfigEntryObserver } from "./entry-observer.js"
 
+// LaunchCode restricts which model providers exist at all: the desktop app sets LAUNCHCODE_ALLOWED_PROVIDERS=azure,
+// so Google (Gemini), Google Vertex, Amazon Bedrock and every other catalog provider are removed before config
+// policies apply. Unset, every provider stays available.
+export const allowedProviders = () => {
+  const ids = (process.env.LAUNCHCODE_ALLOWED_PROVIDERS ?? "")
+    .split(",")
+    .map((id) => id.trim())
+    .filter(Boolean)
+  return ids.length ? new Set(ids) : undefined
+}
+
 export const Plugin = define({
   id: "opencode.config.policy",
   effect: Effect.fn(function* (ctx) {
@@ -57,7 +68,12 @@ export const Plugin = define({
       // A provider a well-known origin defines belongs to that origin; others to their own integration.
       const suppliers = ConfigIntegration.suppliers(loaded.entries)
       const denied: string[] = []
+      const allowed = allowedProviders()
       for (const record of providers.list()) {
+        if (allowed && !allowed.has(record.provider.id)) {
+          providers.remove(record.provider.id)
+          continue
+        }
         const provider =
           ManagedPolicy.decision(statements, "provider.use", record.provider.id) === "deny" ||
           integrationDenied(

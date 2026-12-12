@@ -56,7 +56,7 @@ LangString appRunning \${LANG_ENGLISH} "running"
 LangString appClosing \${LANG_ENGLISH} "closing"
 LangString appCannotBeClosed \${LANG_ENGLISH} "cannot close"
 !define APP_EXECUTABLE_FILENAME "OpenCode.exe"
-!define APP_ID "ai.opencode.desktop"
+!define APP_ID "ai.launchcode.desktop"
 !define APP_FILENAME "@opencodedesktop"
 !define UNINSTALL_FILENAME "Uninstall OpenCode.exe"
 !define UNINSTALL_REGISTRY_KEY "${uninstallKey}"
@@ -252,9 +252,9 @@ const stageCases = [
     name: "keeps the payload staged beside the directory a shared install moves to",
     install: "@opencodedesktop",
     full: false,
-    staged: { [`@opencodedesktop.${staged}`]: "old", [`ai.opencode.desktop.${staged}`]: "kept" },
+    staged: { [`@opencodedesktop.${staged}`]: "old", [`ai.launchcode.desktop.${staged}`]: "kept" },
     code: 0,
-    expected: { [`ai.opencode.desktop.${staged}`]: "kept" },
+    expected: { [`ai.launchcode.desktop.${staged}`]: "kept" },
   },
   {
     name: "keeps the payload staged when the disk is too full to unpack it",
@@ -346,7 +346,7 @@ const directoryCases = [
     name: "a first install uses the app ID",
     from: "@opencodedesktop",
     shared: [],
-    expected: "ai.opencode.desktop",
+    expected: "ai.launchcode.desktop",
     left: undefined,
     uninstallKept: true,
   },
@@ -360,7 +360,7 @@ const directoryCases = [
       "Uninstall OpenCode Beta.exe",
       "resources/app.asar",
     ],
-    expected: "ai.opencode.desktop",
+    expected: "ai.launchcode.desktop",
     left: ["OpenCode Beta.exe", "Uninstall OpenCode Beta.exe", "resources/app.asar"],
     uninstallKept: false,
   },
@@ -368,7 +368,7 @@ const directoryCases = [
     name: "the last channel removes the shared directory",
     from: "@opencodedesktop",
     shared: ["OpenCode.exe", "Uninstall OpenCode.exe", "resources/app.asar"],
-    expected: "ai.opencode.desktop",
+    expected: "ai.launchcode.desktop",
     left: undefined,
     uninstallKept: false,
   },
@@ -544,7 +544,7 @@ windows(
           '!define PRODUCT_NAME "OpenCode"',
           '!define PRODUCT_FILENAME "OpenCode"',
           '!define VERSION "2.0.0"',
-          '!define APP_ID "ai.opencode.desktop.progress-test"',
+          '!define APP_ID "ai.launchcode.desktop.progress-test"',
           '!define APP_FILENAME "opencode-progress-test"',
           '!define SHORTCUT_NAME "OpenCode Progress Test"',
           `!define INSTALL_REGISTRY_KEY "${uninstallKey}"`,

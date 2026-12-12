@@ -52,7 +52,7 @@ if (!app && os === "mac") {
 
   if (bundles.length !== 1) throw new Error(`Expected one .app bundle in ${parent}, found ${bundles.join(", ")}`)
   await writeUpdateConfig(path.join(parent, bundles[0], "Contents", "Resources"))
-  await $`tar -cf ${path.join(out, `opencode-desktop-mac-${cli.cpu}.app.tar`)} -C ${parent} ${bundles[0]}`
+  await $`tar -cf ${path.join(out, `launchcode-desktop-mac-${cli.cpu}.app.tar`)} -C ${parent} ${bundles[0]}`
 }
 
 if (!app && os === "win") {
@@ -66,6 +66,8 @@ if (!app && os === "win") {
 // electron-updater reads its feed from that file, so write the one those targets would: every publish option, as JSON
 // scalars are valid YAML.
 async function writeUpdateConfig(resources: string) {
+  // No feed configured (LaunchCode has no update service yet): write nothing so the updater stays off.
+  if (!getConfig().publish) return
   const name: string = (await Bun.file("package.json").json()).name
 
   const config = {

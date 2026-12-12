@@ -4,10 +4,10 @@
   "version": "2.5.1",
   "type": "module",
   "license": "MIT",
-  "homepage": "https://opencode.ai",
+  "homepage": "https://github.com/Dev00355/Opencode",
   "author": {
-    "name": "OpenCode",
-    "email": "hello@opencode.ai"
+    "name": "LaunchCode",
+    "email": "dev00355@users.noreply.github.com"
   },
   "scripts": {
     "typecheck": "bun check --no-script -b",

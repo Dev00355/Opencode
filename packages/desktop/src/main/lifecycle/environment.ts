@@ -54,6 +54,8 @@ export const preferApplicationEnvironment = Effect.gen(function* () {
       OPENCODE_EXPERIMENTAL_ICON_DISCOVERY: "true",
       OPENCODE_EXPERIMENTAL_FILEWATCHER: "true",
       OPENCODE_CLIENT: "desktop",
+      // LaunchCode offers Azure as its only model provider.
+      LAUNCHCODE_ALLOWED_PROVIDERS: "azure",
     })
   })
 })
@@ -74,7 +76,7 @@ export const prepareDesktop = Effect.gen(function* () {
   yield* removeCollidingDevShortcut
 })
 
-// Earlier unpackaged dev runs shared `ai.opencode.desktop.dev`, so Electron's Windows toast
+// Earlier unpackaged dev runs shared `ai.launchcode.desktop.dev`, so Electron's Windows toast
 // activator wrote a Start Menu `Electron.lnk` that shadows the installed OpenCode Dev shortcut and
 // routes notification clicks to bare `electron.exe`. Remove it if it still claims this channel's AUMID.
 const removeCollidingDevShortcut = Effect.gen(function* () {
