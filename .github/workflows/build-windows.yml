@@ -1,0 +1,72 @@
+name: Build Windows desktop app
+
+# Builds the LaunchCode desktop app for Windows x64 and uploads the unsigned NSIS installer as a workflow artifact.
+# Run it from the Actions tab ("Run workflow"), or push to a branch.
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Release channel: dev (LaunchCode Dev), beta or prod (LaunchCode)"
+        type: choice
+        options: [dev, beta, prod]
+        default: dev
+  push:
+    branches: ["**"]
+    paths:
+      - "packages/**"
+      - "bun.lock"
+      - "package.json"
+      - ".github/workflows/build-windows.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 90
+    env:
+      OPENCODE_CHANNEL: ${{ inputs.channel || 'dev' }}
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Bun
+        uses: ./.github/actions/setup-bun
+      # The desktop app bundles the CLI server built from this repository, not the published OpenCode CLI.
+      - name: Build CLI server
+        working-directory: packages/cli
+        run: bun run build
+        env:
+          OPENCODE_TARGET: windows-x64-baseline
+      - name: Build desktop app
+        working-directory: packages/desktop
+        run: bun run build
+        env:
+          OPENCODE_TARGET: windows-x64
+      - name: Package app
+        working-directory: packages/desktop
+        timeout-minutes: 60
+        run: bun run pack
+        env:
+          OPENCODE_TARGET: windows-x64
+      # The second pack wraps the unpacked app in the NSIS installer (the place where a signing step would go).
+      - name: Move unpacked app
+        shell: bash
+        run: mv dist/desktop/app "$RUNNER_TEMP/app"
+      - name: Package installer
+        working-directory: packages/desktop
+        timeout-minutes: 30
+        run: bun run pack
+        env:
+          OPENCODE_TARGET: windows-x64
+          OPENCODE_DESKTOP_APP: ${{ runner.temp }}/app
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: launchcode-windows-x64-${{ env.OPENCODE_CHANNEL }}
+          path: dist/desktop
+          if-no-files-found: error

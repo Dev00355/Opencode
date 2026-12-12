@@ -1,114 +1,82 @@
 <p align="center">
-  <a href="https://opencode.ai">
-    <picture>
-      <source srcset=".github/assets/logo-ornate-dark.svg" media="(prefers-color-scheme: dark)">
-      <source srcset=".github/assets/logo-ornate-light.svg" media="(prefers-color-scheme: light)">
-      <img src=".github/assets/logo-ornate-light.svg" alt="OpenCode logo">
-    </picture>
-  </a>
+  <img src="packages/desktop/icons/prod/128x128.png" width="96" alt="LaunchCode">
 </p>
-<p align="center">The open source AI coding agent.</p>
-<p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
-  <a href="https://github.com/anomalyco/opencode/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/anomalyco/opencode/release.yml?style=flat-square&branch=dev" /></a>
-</p>
+<h1 align="center">LaunchCode</h1>
+<p align="center">An AI coding agent desktop app for Windows (macOS next).</p>
 
-<p align="center">
-  <a href="README.md">English</a> |
-  <a href="README.zh.md">简体中文</a> |
-  <a href="README.zht.md">繁體中文</a> |
-  <a href="README.ko.md">한국어</a> |
-  <a href="README.de.md">Deutsch</a> |
-  <a href="README.es.md">Español</a> |
-  <a href="README.fr.md">Français</a> |
-  <a href="README.it.md">Italiano</a> |
-  <a href="README.da.md">Dansk</a> |
-  <a href="README.ja.md">日本語</a> |
-  <a href="README.pl.md">Polski</a> |
-  <a href="README.ru.md">Русский</a> |
-  <a href="README.bs.md">Bosanski</a> |
-  <a href="README.ar.md">العربية</a> |
-  <a href="README.no.md">Norsk</a> |
-  <a href="README.br.md">Português (Brasil)</a> |
-  <a href="README.th.md">ไทย</a> |
-  <a href="README.tr.md">Türkçe</a> |
-  <a href="README.uk.md">Українська</a> |
-  <a href="README.bn.md">বাংলা</a> |
-  <a href="README.gr.md">Ελληνικά</a> |
-  <a href="README.vi.md">Tiếng Việt</a>
-</p>
+LaunchCode is a fork of [OpenCode](https://github.com/anomalyco/opencode) (MIT licensed), trimmed down to the desktop app.
 
-[![OpenCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://opencode.ai)
+## What differs from OpenCode
 
----
+- **Desktop only.** The website, cloud services, SDK, VS Code extension, Rust ports, Nix packaging and the upstream
+  CI/release pipelines are removed. What remains is the desktop app and the packages it is built from, including the
+  local server (`packages/cli`) it bundles.
+- **Name and icon.** The app is called LaunchCode (product name, window titles, installer, UI text) with a placeholder
+  leaf icon. App IDs are `ai.launchcode.desktop` / `.beta` / `.dev`, so LaunchCode installs and stores data separately
+  from OpenCode.
+- **Azure only.** The desktop app offers Azure as its only model provider; Google (Gemini), Google Vertex, Amazon
+  Bedrock and the rest are hidden. The desktop app sets `LAUNCHCODE_ALLOWED_PROVIDERS=azure` (comma-separated provider
+  IDs) for its server (`packages/desktop/src/main/lifecycle/environment.ts`); the filter is in
+  `packages/core/src/config/plugin/policy.ts`.
+- **No auto-update** yet, so the app never installs upstream OpenCode builds. Set a feed in `updateFeed()` in
+  `packages/desktop/electron-builder.config.ts` to turn it on.
 
-### Installation
+Internal package names (`@opencode/*`), the bundled `opencode-cli`, `OPENCODE_*` environment variables and the
+`opencode://` link scheme keep their upstream names so OpenCode changes can still be merged.
 
-```bash
-# YOLO
-curl -fsSL https://opencode.ai/v2/install | bash
+## Repository layout
 
-# Package managers
-npm i -g @opencode/cli@latest      # or bun/pnpm/yarn
-brew install anomalyco/tap/opencode-v2 # macOS and Linux (recommended, always up to date)
-brew install opencode              # macOS and Linux (official brew formula, updated less)
-sudo pacman -S opencode            # Arch Linux (Stable)
-paru -S opencode-beta              # Arch Linux (Latest from AUR)
-mise use -g opencode               # Any OS
-nix run github:anomalyco/opencode  # Nix
+| Path                    | What it is                                                         |
+| ----------------------- | ------------------------------------------------------------------ |
+| `packages/desktop`      | Electron app: main process, installer config, icons                |
+| `packages/app`          | The app's UI (SolidJS)                                             |
+| `packages/ui`, `packages/session-ui`, `packages/gui-plugins`, `packages/theme` | Shared UI components and built-in panels |
+| `packages/cli`          | The local server the desktop app bundles and starts                |
+| `packages/core`, `packages/server`, `packages/ai`, `packages/protocol`, `packages/client`, `packages/schema`, ... | Agent, providers and API |
+
+## Develop on Windows
+
+Install [Bun](https://bun.sh) 1.4.4 and Git, then:
+
+```powershell
+bun install
+bun run dev        # starts the desktop app, running the server from source
 ```
 
-> [!TIP]
-> Remove versions older than 0.1.x before installing.
+## Build the Windows installer
 
-### Desktop App (BETA)
-
-OpenCode is also available as a desktop application. Download it from [opencode.ai/download](https://opencode.ai/download).
-
-| Platform              | Download                           |
-| --------------------- | ---------------------------------- |
-| macOS (Apple Silicon) | `opencode-desktop-mac-arm64.dmg`   |
-| macOS (Intel)         | `opencode-desktop-mac-x64.dmg`     |
-| Windows               | `opencode-desktop-win-x64.exe`     |
-| Linux                 | `.deb`, `.rpm`, or `.AppImage`     |
-
-```bash
-# macOS (Homebrew)
-brew install --cask opencode-desktop
+```powershell
+bun install
+$env:OPENCODE_TARGET = "windows-x64-baseline"; bun run --cwd packages/cli build
+$env:OPENCODE_TARGET = "windows-x64"
+cd packages/desktop
+bun run build      # builds the app and bundles packages/cli/dist
+bun run pack       # unpacked app in dist/desktop/app
+Move-Item ../../dist/desktop/app $env:TEMP/launchcode-app
+$env:OPENCODE_DESKTOP_APP = "$env:TEMP/launchcode-app"
+bun run pack       # NSIS installer: dist/desktop/launchcode-desktop-win-x64.exe
 ```
 
-#### Installation Directory
+Set `OPENCODE_CHANNEL=prod` for the "LaunchCode" build; the default `dev` channel builds "LaunchCode Dev".
 
-The install script installs OpenCode to `$HOME/.opencode/bin`.
+The **Build Windows desktop app** GitHub Actions workflow (`.github/workflows/build-windows.yml`) runs these steps on
+every push and uploads the installer as a workflow artifact. Run it by hand from the Actions tab to pick a channel.
+The installer is unsigned, so Windows SmartScreen will warn when it is run.
 
-### Agents
+## Change the icon
 
-OpenCode includes two built-in agents you can switch between with the `Tab` key.
+Icons live in `packages/desktop/icons/{prod,beta,dev}`; see `packages/desktop/icons/README.md`. The in-app logo is in
+`packages/ui/src/components/logo.tsx` and `packages/ui/src/typography/wordmark/wordmark.tsx`, and the favicons in
+`packages/ui/src/assets/favicon`.
 
-- **build** - Default, full-access agent for development work
-- **plan** - Read-only agent for analysis and code exploration
-  - Denies file edits by default
-  - Asks permission before running bash commands
-  - Ideal for exploring unfamiliar codebases or planning changes
+## Pull upstream changes
 
-Also included is a **general** subagent for complex searches and multistep tasks.
-This is used internally and can be invoked using `@general` in messages.
+```bash
+git remote add upstream https://github.com/anomalyco/opencode.git
+git fetch upstream dev
+git merge upstream/dev   # deleted folders come back as conflicts: keep them deleted with `git rm`
+```
 
-Learn more about [agents](https://opencode.ai/docs/agents).
+## License
 
-### Documentation
-
-For more info on how to configure OpenCode, [**head over to our docs**](https://opencode.ai/docs).
-
-### Contributing
-
-If you're interested in contributing to OpenCode, please read our [contributing docs](./CONTRIBUTING.md) before submitting a pull request.
-
-### Building on OpenCode
-
-If you are working on a project that's related to OpenCode and is using "opencode" as part of its name, for example "opencode-dashboard" or "opencode-mobile", please add a note to your README to clarify that it is not built by the OpenCode team and is not affiliated with us in any way.
-
----
-
-**Join our community** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)
+MIT, see [LICENSE](LICENSE). LaunchCode is based on OpenCode by its authors.
