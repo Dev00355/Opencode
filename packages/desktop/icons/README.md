@@ -7,6 +7,8 @@ Each channel folder (`prod` = LaunchCode, `beta`, `dev`) holds the app icon in e
 - macOS: `icon.icns`, and for `prod` the Icon Composer package `icon.icon` (its `Assets/icon.png` is a square,
   unmasked 1024 px image; macOS applies the rounded mask). `dock.png` is the unpackaged dev Dock icon.
 - Linux: the PNG sizes.
+- Web app icons (favicon, home-screen icons) for the pairing UI: `ios/` and `android/`, read by
+  `packages/app/vite.icons.ts`.
 
 The current icon is a placeholder leaf. To replace it, make a 1024×1024 PNG with transparent corners (and, for macOS,
 a version inset to 824×824 on the 1024 canvas), then regenerate every file in a channel folder at the same sizes as the
