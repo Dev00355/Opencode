@@ -200,6 +200,42 @@ describe("ConfigPolicyPlugin.Plugin", () => {
     }),
   )
 
+  // LaunchCode's desktop app sets LAUNCHCODE_ALLOWED_PROVIDERS=azure: no other model provider may be listed or used.
+  it.effect("keeps only allowlisted providers and their integrations", () =>
+    Effect.gen(function* () {
+      const catalog = yield* Provider.Service
+      const integrations = yield* Integration.Service
+      yield* catalog.transform((catalog) => {
+        catalog.update(Provider.ID.azure, () => {})
+        catalog.update(Provider.ID.make("google"), () => {})
+        catalog.update(Provider.ID.make("amazon-bedrock"), () => {})
+      })
+      yield* integrations.transform((editor) => {
+        for (const id of ["azure", "google", "amazon-bedrock", "exa", "mcp_0123456789abcdef"])
+          editor.update(Integration.ID.make(id), (integration) => (integration.name = id))
+      })
+      const previous = process.env.LAUNCHCODE_ALLOWED_PROVIDERS
+      process.env.LAUNCHCODE_ALLOWED_PROVIDERS = "azure"
+      yield* addPlugin([]).pipe(
+        Effect.ensuring(
+          Effect.sync(() => {
+            if (previous === undefined) delete process.env.LAUNCHCODE_ALLOWED_PROVIDERS
+            else process.env.LAUNCHCODE_ALLOWED_PROVIDERS = previous
+          }),
+        ),
+      )
+
+      expect(yield* catalog.get(Provider.ID.azure)).toBeDefined()
+      expect(yield* catalog.get(Provider.ID.make("google"))).toBeUndefined()
+      expect(yield* catalog.get(Provider.ID.make("amazon-bedrock"))).toBeUndefined()
+      expect((yield* integrations.list()).map((item) => String(item.id)).toSorted()).toEqual([
+        "azure",
+        "exa",
+        "mcp_0123456789abcdef",
+      ])
+    }),
+  )
+
   it.effect("prevents project policy from overriding user-global policy", () =>
     Effect.gen(function* () {
       const catalog = yield* Provider.Service

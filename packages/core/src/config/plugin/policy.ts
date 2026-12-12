@@ -7,6 +7,7 @@ import { Config } from "../../config.js"
 import { Credential } from "../../credential.js"
 import { ManagedPolicy } from "../../managed-policy.js"
 import { State } from "../../state.js"
+import { WebSearchPlugins } from "../../plugin/websearch/index.js"
 import { WebSearch } from "../../websearch.js"
 import { ConfigIntegration } from "../integration.js"
 import { ConfigEntryObserver } from "./entry-observer.js"
@@ -21,6 +22,9 @@ export const allowedProviders = () => {
     .filter(Boolean)
   return ids.length ? new Set(ids) : undefined
 }
+
+// Built-in web search services are integrations too; the allowlist keeps them.
+const websearchIntegrations = new Set(WebSearchPlugins.map((plugin) => plugin.id.replace("opencode.websearch.", "")))
 
 export const Plugin = define({
   id: "opencode.config.policy",
@@ -86,6 +90,17 @@ export const Plugin = define({
         if (record.provider.activation === "enabled") denied.push(record.provider.id)
       }
       if (denied.length) runSync(Effect.logDebug("providers denied by policy", { providers: denied }))
+    })
+    // With a provider allowlist, the connect dialog lists only allowed model providers.
+    yield* ctx.integration.transform((editor) => {
+      const allowed = allowedProviders()
+      if (!allowed) return
+      for (const integration of editor.list()) {
+        if (allowed.has(integration.id)) continue
+        // MCP servers sign in through `mcp_<hash>` integrations (see mcp/index.ts).
+        if (websearchIntegrations.has(integration.id) || integration.id.startsWith("mcp_")) continue
+        editor.remove(integration.id)
+      }
     })
     // Every built-in web search provider shares its integration's ID.
     yield* websearch.transform((editor) => {
