@@ -6,7 +6,7 @@
 
 LaunchCode is a fork of [OpenCode](https://github.com/anomalyco/opencode) (MIT licensed), trimmed down to the desktop app.
 
-**Guides:** [build and test](docs/build-and-test.md) · [change the logo and icons](docs/logo-and-icons.md) ·
+**Guides:** [build and test](docs/build-and-test.md) · [dev, beta and prod editions](docs/editions.md) · [change the logo and icons](docs/logo-and-icons.md) ·
 [change the name and branding](docs/name-and-branding.md) · [Azure settings](docs/azure.md) — start at
 [docs/README.md](docs/README.md).
 

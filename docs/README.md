@@ -6,6 +6,7 @@ changes you are most likely to make and how to check them.
 | Guide                                                | Read it when you want to                                                                |
 | ---------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | [Build and test](build-and-test.md)                  | Set up a PC, run the app while developing, build the Windows installer, run checks      |
+| [Dev, Beta and Prod editions](editions.md)           | Build a test, beta or release installer, with a version number, on GitHub or your PC    |
 | [Change the logo and icons](logo-and-icons.md)       | Replace the leaf with your own logo in the app icon, installer, taskbar and app screens |
 | [Change the name and branding](name-and-branding.md) | Rename the app, change its ID, publisher, installer file name or theme                  |
 | [Azure settings](azure.md)                           | Connect Azure OpenAI / Azure AI Foundry, pick models, or allow another provider         |

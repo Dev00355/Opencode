@@ -90,6 +90,9 @@ What you only need to redo:
 
 ## 4. Build the installer on GitHub instead
 
+To build a `beta` or `prod` edition, or give a build a version number, see
+[Dev, Beta and Prod editions](editions.md).
+
 The workflow `.github/workflows/build-windows.yml` (**Build Windows**) builds the same installer on a Windows runner.
 
 - It runs by itself on each push that changes `packages/**`, `bun.lock` or `package.json` (as the `dev` channel).
@@ -111,13 +114,13 @@ gh run download <run id>
 1. Run `launchcode-desktop-win-x64.exe`. The installer is not code-signed, so Windows SmartScreen shows
    "Windows protected your PC": choose **More info** → **Run anyway**.
 2. It installs for the current user, without admin rights, into
-   `%LOCALAPPDATA%\Programs\<product name>` and adds a Start menu shortcut.
+   `%LOCALAPPDATA%\Programs\<app id>` (for example `ai.launchcode.desktop.dev`) and adds a Start menu shortcut.
 3. Things worth checking after each build:
    - The icon in the Start menu, taskbar, window title bar and **Settings → Apps → Installed apps**.
    - The name in the title bar and in **Settings → About**.
    - **Settings → Providers**: only Azure is listed; connect it ([Azure settings](azure.md)).
    - Start a chat with an Azure model, open the terminal panel, open a project folder.
-4. Uninstall from **Settings → Apps → Installed apps**, or run `Uninstall <product name>.exe` in the install folder.
+4. Uninstall from **Settings → Apps → Installed apps**, or run the `Uninstall` program in the install folder.
 
 The app does not update itself (no update server is set up). Install a newer build over the old one to update.
 
