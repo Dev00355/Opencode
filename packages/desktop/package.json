@@ -17,6 +17,7 @@
     "migration": "bun run script/migration.ts",
     "build": "bun run script/build.ts",
     "pack": "bun run script/pack.ts",
+    "icons": "bun run script/icons.ts",
     "preview": "electron-vite preview"
   },
   "main": "./out/main/index.js",
@@ -34,9 +35,9 @@
     "@hona/strobe": "catalog:",
     "@lydell/node-pty": "catalog:",
     "@opencode/app": "workspace:*",
+    "@opencode/client": "workspace:*",
     "@opencode/gui-plugins": "workspace:*",
     "@opencode/plugin": "workspace:*",
-    "@opencode/client": "workspace:*",
     "@opencode/schema": "workspace:*",
     "@opencode/ui": "workspace:*",
     "@sentry/solid": "catalog:",
@@ -52,6 +53,7 @@
     "electron-builder": "26.15.7",
     "electron-vite": "6.0.0-beta.1",
     "magic-string": "0.30.21",
+    "sharp": "0.34.5",
     "solid-js": "catalog:",
     "typescript": "catalog:",
     "vite": "8.2.4"

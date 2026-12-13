@@ -6,6 +6,10 @@
 
 LaunchCode is a fork of [OpenCode](https://github.com/anomalyco/opencode) (MIT licensed), trimmed down to the desktop app.
 
+**Guides:** [build and test](docs/build-and-test.md) · [change the logo and icons](docs/logo-and-icons.md) ·
+[change the name and branding](docs/name-and-branding.md) · [Azure settings](docs/azure.md) — start at
+[docs/README.md](docs/README.md).
+
 ## What differs from OpenCode
 
 - **Desktop only.** The website, cloud services, SDK, VS Code extension, Rust ports, Nix packaging and the upstream
@@ -26,13 +30,13 @@ Internal package names (`@opencode/*`), the bundled `opencode-cli`, `OPENCODE_*`
 
 ## Repository layout
 
-| Path                    | What it is                                                         |
-| ----------------------- | ------------------------------------------------------------------ |
-| `packages/desktop`      | Electron app: main process, installer config, icons                |
-| `packages/app`          | The app's UI (SolidJS)                                             |
-| `packages/ui`, `packages/session-ui`, `packages/gui-plugins`, `packages/theme` | Shared UI components and built-in panels |
-| `packages/cli`          | The local server the desktop app bundles and starts                |
-| `packages/core`, `packages/server`, `packages/ai`, `packages/protocol`, `packages/client`, `packages/schema`, ... | Agent, providers and API |
+| Path                                                                                                              | What it is                                          |
+| ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `packages/desktop`                                                                                                | Electron app: main process, installer config, icons |
+| `packages/app`                                                                                                    | The app's UI (SolidJS)                              |
+| `packages/ui`, `packages/session-ui`, `packages/gui-plugins`, `packages/theme`                                    | Shared UI components and built-in panels            |
+| `packages/cli`                                                                                                    | The local server the desktop app bundles and starts |
+| `packages/core`, `packages/server`, `packages/ai`, `packages/protocol`, `packages/client`, `packages/schema`, ... | Agent, providers and API                            |
 
 ## Develop on Windows
 
@@ -65,9 +69,9 @@ The installer is unsigned, so Windows SmartScreen will warn when it is run.
 
 ## Change the icon
 
-Icons live in `packages/desktop/icons/{prod,beta,dev}`; see `packages/desktop/icons/README.md`. The in-app logo is in
-`packages/ui/src/components/logo.tsx` and `packages/ui/src/typography/wordmark/wordmark.tsx`, and the favicons in
-`packages/ui/src/assets/favicon`.
+Regenerate every icon size from one image with `bun run icons <image> [prod|beta|dev]` in `packages/desktop`. Icons
+live in `packages/desktop/icons/{prod,beta,dev}`; the in-app logo is in `packages/ui/src/components/logo.tsx` and
+`packages/ui/src/typography/wordmark/wordmark.tsx`. Step by step: [docs/logo-and-icons.md](docs/logo-and-icons.md).
 
 ## Pull upstream changes
 

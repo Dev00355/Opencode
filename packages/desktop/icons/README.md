@@ -10,6 +10,6 @@ Each channel folder (`prod` = LaunchCode, `beta`, `dev`) holds the app icon in e
 - Web app icons (favicon, home-screen icons) for the pairing UI: `ios/` and `android/`, read by
   `packages/app/vite.icons.ts`.
 
-The current icon is a placeholder leaf. To replace it, make a 1024×1024 PNG with transparent corners (and, for macOS,
-a version inset to 824×824 on the 1024 canvas), then regenerate every file in a channel folder at the same sizes as the
-existing ones.
+The current icon is a placeholder leaf; its artwork is in `source/`. To replace it, regenerate a channel's folder
+from one image (SVG, or PNG at 1024×1024) with `bun run icons <image> [prod|beta|dev] [--square <image>]` in
+`packages/desktop` (script: `script/icons.ts`). See `docs/logo-and-icons.md` at the repository root.
